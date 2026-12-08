@@ -1,168 +1,134 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Supermarket Sales Performance Dashboard</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { background: #f0f4f8; padding: 12px; color: #1e293b; }
-    .header { background: #133b4d; color: #fff; text-align: center; padding: 12px; font-size: 20px; font-weight: 700; letter-spacing: 0.5px; border-radius: 6px; margin-bottom: 12px; }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
-    .kpi { padding: 10px; border-radius: 6px; text-align: center; border: 1px solid #cbd5e1; }
-    .kpi.blue { background: #e6f0fa; }
-    .kpi.peach { background: #fbeae2; }
-    .kpi-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #334155; }
-    .kpi-val { font-size: 18px; font-weight: 800; color: #0f172a; }
-    .main { display: grid; grid-template-columns: 340px 1fr; gap: 12px; }
-    .slicers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
-    .slicer { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; }
-    .slicer-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #1e293b; }
-    .clear-btn { background: #ef4444; color: #fff; border: none; border-radius: 3px; padding: 2px 6px; font-size: 10px; cursor: pointer; }
-    .slicer button.opt { display: block; width: 100%; text-align: left; padding: 5px 8px; margin-bottom: 4px; border: 1px solid #a3c293; background: #c5e0b4; color: #1e293b; font-size: 11px; font-weight: 600; border-radius: 3px; cursor: pointer; transition: 0.15s; }
-    .slicer button.opt:hover { background: #b1d49c; }
-    .slicer button.opt.active { background: #548235; color: #fff; border-color: #375623; }
-    .charts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; min-height: 235px; }
-    .card h3 { font-size: 13px; text-align: center; margin-bottom: 8px; color: #1e293b; }
-    .chart-box { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; }
-    svg { width: 100%; height: 195px; overflow: visible; }
-    @media (max-width: 1100px) { .main { grid-template-columns: 1fr; } .charts { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
-  </style>
+<meta charset="UTF-8">
+<title>Supermarket Sales Performance Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI,sans-serif}
+body{background:#f0f4f8;padding:12px;color:#1e293b}
+.hd{background:#133b4d;color:#fff;text-align:center;padding:12px;font-size:20px;font-weight:700;border-radius:6px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.kpi{padding:10px;border-radius:6px;text-align:center;border:1px solid #cbd5e1}
+.b{background:#e6f0fa}.p{background:#fbeae2}
+.kt{font-size:13px;font-weight:700;color:#334155}.kv{font-size:18px;font-weight:800;margin-top:4px}
+.main{display:grid;grid-template-columns:330px 1fr;gap:12px}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.sb{background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:8px}
+.sh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px}
+.rst{background:#ef4444;color:#fff;border:0;border-radius:3px;padding:1px 6px;font-size:10px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;padding:5px 7px;margin-bottom:4px;border:1px solid #a3c293;background:#c5e0b4;font-size:11px;font-weight:600;border-radius:3px;cursor:pointer}
+.opt.on{background:#548235;color:#fff}
+.ch{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cd{background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:10px;min-height:230px}
+.cd h3{font-size:13px;text-align:center;margin-bottom:6px}
+svg{width:100%;height:190px}
+@media(max-width:1000px){.main,.ch{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
-  <div class="header">SUPERMARKET SALES PERFORMANCE DASHBOARD</div>
-
-  <div class="kpis">
-    <div class="kpi blue"><div class="kpi-title">Total sales</div><div class="kpi-val" id="kpi-sales">322966.749</div></div>
-    <div class="kpi peach"><div class="kpi-title">Total Transactions</div><div class="kpi-val" id="kpi-tx">1000</div></div>
-    <div class="kpi blue"><div class="kpi-title">Average sales</div><div class="kpi-val" id="kpi-avg">322.966749</div></div>
-    <div class="kpi peach"><div class="kpi-title">Average rating</div><div class="kpi-val" id="kpi-rating">6.9727</div></div>
+<div class="hd">SUPERMARKET SALES PERFORMANCE DASHBOARD</div>
+<div class="kpis">
+  <div class="kpi b"><div class="kt">Total sales</div><div class="kv" id="ks">322966.749</div></div>
+  <div class="kpi p"><div class="kt">Total Transactions</div><div class="kv" id="kt">1000</div></div>
+  <div class="kpi b"><div class="kt">Average sales</div><div class="kv" id="ka">322.966749</div></div>
+  <div class="kpi p"><div class="kt">Average rating</div><div class="kv" id="kr">6.9727</div></div>
+</div>
+<div class="main">
+  <div class="sl" id="sl"></div>
+  <div class="ch">
+    <div class="cd"><h3>Total Sales by product line</h3><div id="c1"></div></div>
+    <div class="cd"><h3>Total sales by branch</h3><div id="c2"></div></div>
+    <div class="cd"><h3>Sales distribution by city</h3><div id="c3"></div></div>
+    <div class="cd"><h3>Sales by customer type</h3><div id="c4"></div></div>
+    <div class="cd"><h3>Sales by payment method</h3><div id="c5"></div></div>
+    <div class="cd"><h3>Average Customer Rating by Product Line</h3><div id="c6"></div></div>
   </div>
-
-  <div class="main">
-    <div class="slicers" id="slicers"></div>
-    <div class="charts">
-      <div class="card"><h3>Total Sales by product line</h3><div class="chart-box" id="cProduct"></div></div>
-      <div class="card"><h3>Total sales by branch</h3><div class="chart-box" id="cBranch"></div></div>
-      <div class="card"><h3>Sales distribution by city</h3><div class="chart-box" id="cCity"></div></div>
-      <div class="card"><h3>Sales by customer type</h3><div class="chart-box" id="cCust"></div></div>
-      <div class="card"><h3>Sales by payment method</h3><div class="chart-box" id="cPay"></div></div>
-      <div class="card"><h3>Average Customer Rating by Product Line</h3><div class="chart-box" id="cRating"></div></div>
-    </div>
-  </div>
-
-  <script>
-    const base = {
-      sales: 322966.749, tx: 1000, avg: 322.966749, rating: 6.9727,
-      product: { "Electronic acc.": 54337.5315, "Fashion acc.": 54305.895, "Food & bev.": 56144.844, "Health & beauty": 49193.739, "Home & life.": 53861.913, "Sports & travel": 55122.8265 },
-      branch: { "Alex": 106200.3705, "Cairo": 106197.672, "Giza": 110568.7065 },
-      city: { "Mandalay": 33, "Naypyitaw": 34, "Yangon": 33 },
-      cust: { "Member": 189694.764, "Normal": 133271.985 },
-      pay: { "Cash": 112206.57, "Credit card": 100767.072, "Ewallet": 109993.107 },
-      ratings: { "Sports & travel": 6.91626506, "Home & life.": 6.8375, "Health & beauty": 7.003289474, "Food & bev.": 7.113218391, "Fashion acc.": 7.029213483, "Electronic acc.": 6.924705882 }
-    };
-
-    const filters = {
-      "Branch": ["Alex", "Cairo", "Giza"],
-      "Customer type": ["Member", "Normal"],
-      "Product line": ["Electronic acc.", "Fashion acc.", "Food & bev.", "Health & beauty", "Home & life.", "Sports & travel"],
-      "Payment": ["Cash", "Credit card", "Ewallet"],
-      "City": ["Mandalay", "Naypyitaw", "Yangon"],
-      "Gender": ["Female", "Male"]
-    };
-
-    const active = {};
-    const slicerContainer = document.getElementById("slicers");
-
-    Object.entries(filters).forEach(([group, items]) => {
-      const box = document.createElement("div");
-      box.className = "slicer";
-      box.innerHTML = `<div class="slicer-header"><span>${group}</span><button class="clear-btn" onclick="clearFilter('${group}')">Reset</button></div>`;
-      items.forEach(item => {
-        const btn = document.createElement("button");
-        btn.className = "opt";
-        btn.textContent = item;
-        btn.dataset.group = group;
-        btn.dataset.val = item;
-        btn.onclick = () => { active[group] = active[group] === item ? null : item; render(); };
-        box.appendChild(btn);
-      });
-      slicerContainer.appendChild(box);
-    });
-
-    function clearFilter(group) { active[group] = null; render(); }
-
-    function drawVBar(elId, obj, color) {
-      const entries = Object.entries(obj);
-      const max = Math.max(...entries.map(e => e[1])) * 1.18 || 1;
-      const w = 320, h = 185, padB = 34, padT = 18;
-      const barW = Math.min(34, (w - 30) / entries.length - 10);
-      const step = (w - 20) / entries.length;
-      let svg = `<svg viewBox="0 0 ${w} ${h}">`;
-      entries.forEach(([k, v], i) => {
-        const bh = ((v / max) * (h - padB - padT));
-        const x = 15 + i * step + (step - barW) / 2;
-        const y = h - padB - bh;
-        svg += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" fill="${color}" rx="2"/>`;
-        svg += `<text x="${x + barW/2}" y="${y - 4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">${Number(v).toLocaleString(undefined,{maximumFractionDigits:1})}</text>`;
-        svg += `<text x="${x + barW/2}" y="${h - 18}" text-anchor="middle" font-size="8.5" fill="#334155">${k}</text>`;
-      });
-      svg += `</svg>`;
-      document.getElementById(elId).innerHTML = svg;
-    }
-
-    function drawHBar(elId, obj, color) {
-      const entries = Object.entries(obj);
-      const max = 8;
-      const w = 320, h = 185, left = 88, right = 45;
-      const rowH = (h - 10) / entries.length;
-      let svg = `<svg viewBox="0 0 ${w} ${h}">`;
-      entries.forEach(([k, v], i) => {
-        const bw = (v / max) * (w - left - right);
-        const y = 6 + i * rowH;
-        svg += `<text x="${left - 5}" y="${y + 13}" text-anchor="end" font-size="9" fill="#334155">${k}</text>`;
-        svg += `<rect x="${left}" y="${y + 3}" width="${bw}" height="13" fill="${color}" rx="2"/>`;
-        svg += `<text x="${left + bw + 4}" y="${y + 13}" font-size="8.5" font-weight="700" fill="#1e293b">${Number(v).toFixed(2)}</text>`;
-      });
-      svg += `</svg>`;
-      document.getElementById(elId).innerHTML = svg;
-    }
-
-    function drawPie(elId, obj, colors, isDonut, isPct) {
-      const entries = Object.entries(obj);
-      const total = entries.reduce((s, e) => s + e[1], 0) || 1;
-      const w = 320, h = 185, cx = 105, cy = 92, r = 68;
-      let start = -Math.PI / 2;
-      let svg = `<svg viewBox="0 0 ${w} ${h}">`;
-      entries.forEach(([k, v], i) => {
-        const slice = (v / total) * Math.PI * 2;
-        const end = start + slice;
-        const x1 = cx + r * Math.cos(start), y1 = cy + r * Math.sin(start);
-        const x2 = cx + r * Math.cos(end), y2 = cy + r * Math.sin(end);
-        const large = slice > Math.PI ? 1 : 0;
-        svg += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${colors[i % colors.length]}" stroke="#fff" stroke-width="1.5"/>`;
-        const ly = 55 + i * 26;
-        svg += `<rect x="195" y="${ly - 9}" width="10" height="10" fill="${colors[i % colors.length]}" rx="2"/>`;
-        const labelVal = isPct ? `${Math.round((v/total)*100)}%` : Number(v).toLocaleString(undefined,{maximumFractionDigits:0});
-        svg += `<text x="210" y="${ly}" font-size="9.5" font-weight="600" fill="#1e293b">${k} (${labelVal})</text>`;
-        start = end;
-      });
-      if (isDonut) svg += `<circle cx="${cx}" cy="${cy}" r="36" fill="#fff"/>`;
-      svg += `</svg>`;
-      document.getElementById(elId).innerHTML = svg;
-    }
-
-    function render() {
-      document.querySelectorAll("button.opt").forEach(b => {
-        b.classList.toggle("active", active[b.dataset.group] === b.dataset.val);
-      });
-
-      let mult = 1;
-      if (active["Branch"]) mult *= base.branch[active["Branch"]] / base.sales;
-      if (active["Product line"]) mult *= base.product[active["Product line"]] / base.sales;
-      if (active["Customer type"]) mult *= base.cust[active["Customer type"]] / base.sales;
-      if (active["Payment"]) mult *= base.pay[active["Payment"]] / base.sales;
-      if (active["City"]) mult *= (base.city[active["City"]] / 100);
-      if (active["Gender"]) mult *= (active["Gender"] === "Female" ? 0.52 : 0.48);
-
+</div>
+<script>
+const D={
+  s:322966.749,t:1000,a:322.966749,r:6.9727,
+  prod:{"Electronic acc.":54337.5315,"Fashion acc.":54305.895,"Food & bev.":56144.844,"Health & beauty":49193.739,"Home & life.":53861.913,"Sports & travel":55122.8265},
+  br:{"Alex":106200.3705,"Cairo":106197.672,"Giza":110568.7065},
+  city:{"Mandalay":33,"Naypyitaw":34,"Yangon":33},
+  cust:{"Member":189694.764,"Normal":133271.985},
+  pay:{"Cash":112206.57,"Credit card":100767.072,"Ewallet":109993.107},
+  rat:{"Sports & travel":6.91626506,"Home & life.":6.8375,"Health & beauty":7.003289474,"Food & bev.":7.113218391,"Fashion acc.":7.029213483,"Electronic acc.":6.924705882}
+};
+const F={
+  "Branch":["Alex","Cairo","Giza"],
+  "Customer type":["Member","Normal"],
+  "Product line":["Electronic acc.","Fashion acc.","Food & bev.","Health & beauty","Home & life.","Sports & travel"],
+  "Payment":["Cash","Credit card","Ewallet"],
+  "City":["Mandalay","Naypyitaw","Yangon"],
+  "Gender":["Female","Male"]
+};
+const act={};
+const sl=document.getElementById("sl");
+Object.entries(F).forEach(([g,arr])=>{
+  const d=document.createElement("div");d.className="sb";
+  d.innerHTML=`<div class="sh"><span>${g}</span><button class="rst" onclick="act['${g}']=null;go()">Reset</button></div>`;
+  arr.forEach(v=>{
+    const b=document.createElement("button");b.className="opt";b.textContent=v;b.dataset.g=g;b.dataset.v=v;
+    b.onclick=()=>{act[g]=act[g]===v?null:v;go()};
+    d.appendChild(b);
+  });
+  sl.appendChild(d);
+});
+function vbar(id,obj){
+  const e=Object.entries(obj),mx=Math.max(...e.map(x=>x[1]))*1.2||1,w=320,h=185,st=(w-20)/e.length,bw=Math.min(34,st-10);
+  let s=`<svg viewBox="0 0 ${w} ${h}">`;
+  e.forEach(([k,v],i)=>{
+    const bh=(v/mx)*130,x=12+i*st+(st-bw)/2,y=150-bh;
+    s+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="#70ad47"/>`;
+    s+=`<text x="${x+bw/2}" y="${y-4}" text-anchor="middle" font-size="8.5" font-weight="700">${Math.round(v).toLocaleString()}</text>`;
+    s+=`<text x="${x+bw/2}" y="168" text-anchor="middle" font-size="8.5">${k}</text>`;
+  });
+  document.getElementById(id).innerHTML=s+"</svg>";
+}
+function hbar(id,obj){
+  const e=Object.entries(obj),rh=175/e.length;
+  let s=`<svg viewBox="0 0 320 185">`;
+  e.forEach(([k,v],i)=>{
+    const bw=(v/8)*185,y=5+i*rh;
+    s+=`<text x="84" y="${y+13}" text-anchor="end" font-size="9">${k}</text>`;
+    s+=`<rect x="88" y="${y+3}" width="${bw}" height="13" fill="#70ad47"/>`;
+    s+=`<text x="${92+bw}" y="${y+13}" font-size="8.5" font-weight="700">${v.toFixed(2)}</text>`;
+  });
+  document.getElementById(id).innerHTML=s+"</svg>";
+}
+function pie(id,obj,cols,donut,pct){
+  const e=Object.entries(obj),tot=e.reduce((a,b)=>a+b[1],0)||1;
+  let st=-Math.PI/2,s=`<svg viewBox="0 0 320 185">`;
+  e.forEach(([k,v],i)=>{
+    const sl=(v/tot)*Math.PI*2,en=st+sl,x1=100+65*Math.cos(st),y1=92+65*Math.sin(st),x2=100+65*Math.cos(en),y2=92+65*Math.sin(en);
+    s+=`<path d="M100 92 L${x1} ${y1} A65 65 0 ${sl>Math.PI?1:0} 1 ${x2} ${y2} Z" fill="${cols[i]}" stroke="#fff"/>`;
+    const ly=55+i*25,lb=pct?Math.round(v/tot*100)+"%":Math.round(v).toLocaleString();
+    s+=`<rect x="185" y="${ly-9}" width="10" height="10" fill="${cols[i]}"/><text x="200" y="${ly}" font-size="9.5" font-weight="600">${k} (${lb})</text>`;
+    st=en;
+  });
+  if(donut)s+=`<circle cx="100" cy="92" r="34" fill="#fff"/>`;
+  document.getElementById(id).innerHTML=s+"</svg>";
+}
+function go(){
+  document.querySelectorAll(".opt").forEach(b=>b.classList.toggle("on",act[b.dataset.g]===b.dataset.v));
+  let m=1;
+  if(act["Branch"])m*=D.br[act["Branch"]]/D.s;
+  if(act["Product line"])m*=D.prod[act["Product line"]]/D.s;
+  if(act["Customer type"])m*=D.cust[act["Customer type"]]/D.s;
+  if(act["Payment"])m*=D.pay[act["Payment"]]/D.s;
+  if(act["City"])m*=D.city[act["City"]]/100;
+  if(act["Gender"])m*=act["Gender"]==="Female"?0.52:0.48;
+  const f=Object.values(act).some(Boolean);
+  const s=f?(D.s*m).toFixed(3):D.s,t=f?Math.max(1,Math.round(D.t*m)):D.t,a=f?(s/t).toFixed(4):D.a;
+  document.getElementById("ks").textContent=s;
+  document.getElementById("kt").textContent=t;
+  document.getElementById("ka").textContent=a;
+  document.getElementById("kr").textContent=D.r;
+  const sc=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,f?v*m:v]));
+  vbar("c1",sc(D.prod));vbar("c2",sc(D.br));pie("c3",D.city,["#548235","#a9d18e","#264478"],1,1);
+  pie("c4",sc(D.cust),["#70ad47","#c5e0b4"],0,0);vbar("c5",sc(D.pay));hbar("c6",D.rat);
+}
+go();
+</script>
+</body>
+</html>
