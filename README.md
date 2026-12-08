@@ -1,6 +1,6 @@
 # Supermarket Sales Analysis Dashboard | Microsoft Excel
 
-[Supermarket Sales Dashboard](dashboard.png)
+![Supermarket Sales Dashboard](dashboard.png)
 
 ## 📊 Project Overview
 
