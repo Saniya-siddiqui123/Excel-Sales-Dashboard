@@ -1,5 +1,7 @@
 # Supermarket Sales Analysis Dashboard | Microsoft Excel
 
+[Supermarket Sales Dashboard](dashboard.png)
+
 ## 📊 Project Overview
 
 This project focuses on analyzing supermarket sales data using Microsoft Excel. An interactive dashboard was developed to explore sales performance, customer behavior, product categories, and payment preferences.
@@ -62,7 +64,7 @@ The main objective of this project is to analyze supermarket sales data, identif
 ## 📁 Project Files
 
 - `Sales_Dashboard.xlsx` – Excel workbook containing the sales analysis and interactive dashboard.
-- `Dashboard_Preview.png` – Screenshot of the completed dashboard.
+- `dashboard.png` – Screenshot of the completed dashboard.
 
 ## 💡 Skills Demonstrated
 
@@ -75,6 +77,7 @@ The main objective of this project is to analyze supermarket sales data, identif
 - Business Reporting
 - Analytical Thinking
 
+**Created as a Data Analytics Portfolio Project using Microsoft Excel.**
 ---
 
 **Created as a Data Analytics Portfolio Project using Microsoft Excel.**
