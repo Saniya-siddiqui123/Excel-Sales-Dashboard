@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Supermarket Sales Performance Dashboard</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background: #f0f4f8; padding: 12px; color: #1e293b; }
@@ -19,13 +18,15 @@
     .slicers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
     .slicer { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; }
     .slicer-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #1e293b; }
-    .clear-btn { background: #ef4444; color: #fff; border: none; border-radius: 3px; padding: 1px 5px; font-size: 10px; cursor: pointer; }
-    .slicer button.opt { display: block; width: 100%; text-align: left; padding: 5px 8px; margin-bottom: 4px; border: 1px solid #a3c293; background: #c5e0b4; color: #1e293b; font-size: 11px; font-weight: 600; border-radius: 3px; cursor: pointer; }
+    .clear-btn { background: #ef4444; color: #fff; border: none; border-radius: 3px; padding: 2px 6px; font-size: 10px; cursor: pointer; }
+    .slicer button.opt { display: block; width: 100%; text-align: left; padding: 5px 8px; margin-bottom: 4px; border: 1px solid #a3c293; background: #c5e0b4; color: #1e293b; font-size: 11px; font-weight: 600; border-radius: 3px; cursor: pointer; transition: 0.15s; }
+    .slicer button.opt:hover { background: #b1d49c; }
     .slicer button.opt.active { background: #548235; color: #fff; border-color: #375623; }
     .charts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; min-height: 235px; }
     .card h3 { font-size: 13px; text-align: center; margin-bottom: 8px; color: #1e293b; }
-    .canvas-wrap { position: relative; height: 190px; width: 100%; }
+    .chart-box { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; }
+    svg { width: 100%; height: 195px; overflow: visible; }
     @media (max-width: 1100px) { .main { grid-template-columns: 1fr; } .charts { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
@@ -42,30 +43,30 @@
   <div class="main">
     <div class="slicers" id="slicers"></div>
     <div class="charts">
-      <div class="card"><h3>Total Sales by product line</h3><div class="canvas-wrap"><canvas id="cProduct"></canvas></div></div>
-      <div class="card"><h3>Total sales by branch</h3><div class="canvas-wrap"><canvas id="cBranch"></canvas></div></div>
-      <div class="card"><h3>Sales distribution by city</h3><div class="canvas-wrap"><canvas id="cCity"></canvas></div></div>
-      <div class="card"><h3>Sales by customer type</h3><div class="canvas-wrap"><canvas id="cCust"></canvas></div></div>
-      <div class="card"><h3>Sales by payment method</h3><div class="canvas-wrap"><canvas id="cPay"></canvas></div></div>
-      <div class="card"><h3>Average Customer Rating by Product Line</h3><div class="canvas-wrap"><canvas id="cRating"></canvas></div></div>
+      <div class="card"><h3>Total Sales by product line</h3><div class="chart-box" id="cProduct"></div></div>
+      <div class="card"><h3>Total sales by branch</h3><div class="chart-box" id="cBranch"></div></div>
+      <div class="card"><h3>Sales distribution by city</h3><div class="chart-box" id="cCity"></div></div>
+      <div class="card"><h3>Sales by customer type</h3><div class="chart-box" id="cCust"></div></div>
+      <div class="card"><h3>Sales by payment method</h3><div class="chart-box" id="cPay"></div></div>
+      <div class="card"><h3>Average Customer Rating by Product Line</h3><div class="chart-box" id="cRating"></div></div>
     </div>
   </div>
 
   <script>
     const base = {
       sales: 322966.749, tx: 1000, avg: 322.966749, rating: 6.9727,
-      product: { "Electronic accessories": 54337.5315, "Fashion accessories": 54305.895, "Food and beverages": 56144.844, "Health and beauty": 49193.739, "Home and lifestyle": 53861.913, "Sports and travel": 55122.8265 },
+      product: { "Electronic acc.": 54337.5315, "Fashion acc.": 54305.895, "Food & bev.": 56144.844, "Health & beauty": 49193.739, "Home & life.": 53861.913, "Sports & travel": 55122.8265 },
       branch: { "Alex": 106200.3705, "Cairo": 106197.672, "Giza": 110568.7065 },
       city: { "Mandalay": 33, "Naypyitaw": 34, "Yangon": 33 },
       cust: { "Member": 189694.764, "Normal": 133271.985 },
       pay: { "Cash": 112206.57, "Credit card": 100767.072, "Ewallet": 109993.107 },
-      ratings: { "Sports and travel": 6.91626506, "Home and lifestyle": 6.8375, "Health and beauty": 7.003289474, "Food and beverages": 7.113218391, "Fashion accessories": 7.029213483, "Electronic accessories": 6.924705882 }
+      ratings: { "Sports & travel": 6.91626506, "Home & life.": 6.8375, "Health & beauty": 7.003289474, "Food & bev.": 7.113218391, "Fashion acc.": 7.029213483, "Electronic acc.": 6.924705882 }
     };
 
     const filters = {
       "Branch": ["Alex", "Cairo", "Giza"],
       "Customer type": ["Member", "Normal"],
-      "Product line": ["Electronic accessories", "Fashion accessories", "Food and beverages", "Health and beauty", "Home and lifestyle", "Sports and travel"],
+      "Product line": ["Electronic acc.", "Fashion acc.", "Food & bev.", "Health & beauty", "Home & life.", "Sports & travel"],
       "Payment": ["Cash", "Credit card", "Ewallet"],
       "City": ["Mandalay", "Naypyitaw", "Yangon"],
       "Gender": ["Female", "Male"]
@@ -84,34 +85,72 @@
         btn.textContent = item;
         btn.dataset.group = group;
         btn.dataset.val = item;
-        btn.onclick = () => toggleFilter(group, item);
+        btn.onclick = () => { active[group] = active[group] === item ? null : item; render(); };
         box.appendChild(btn);
       });
       slicerContainer.appendChild(box);
     });
 
-    function toggleFilter(group, val) {
-      active[group] = active[group] === val ? null : val;
-      render();
-    }
-    function clearFilter(group) {
-      active[group] = null;
-      render();
+    function clearFilter(group) { active[group] = null; render(); }
+
+    function drawVBar(elId, obj, color) {
+      const entries = Object.entries(obj);
+      const max = Math.max(...entries.map(e => e[1])) * 1.18 || 1;
+      const w = 320, h = 185, padB = 34, padT = 18;
+      const barW = Math.min(34, (w - 30) / entries.length - 10);
+      const step = (w - 20) / entries.length;
+      let svg = `<svg viewBox="0 0 ${w} ${h}">`;
+      entries.forEach(([k, v], i) => {
+        const bh = ((v / max) * (h - padB - padT));
+        const x = 15 + i * step + (step - barW) / 2;
+        const y = h - padB - bh;
+        svg += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" fill="${color}" rx="2"/>`;
+        svg += `<text x="${x + barW/2}" y="${y - 4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e293b">${Number(v).toLocaleString(undefined,{maximumFractionDigits:1})}</text>`;
+        svg += `<text x="${x + barW/2}" y="${h - 18}" text-anchor="middle" font-size="8.5" fill="#334155">${k}</text>`;
+      });
+      svg += `</svg>`;
+      document.getElementById(elId).innerHTML = svg;
     }
 
-    const charts = {};
-    function makeChart(id, type, labels, data, colors) {
-      if (charts[id]) charts[id].destroy();
-      charts[id] = new Chart(document.getElementById(id), {
-        type,
-        data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 1 }] },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          indexAxis: id === 'cRating' ? 'y' : 'x',
-          plugins: { legend: { display: type === 'doughnut' || type === 'pie', position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } },
-          scales: (type === 'bar') ? { x: { ticks: { font: { size: 9 } } }, y: { ticks: { font: { size: 9 } }, beginAtZero: false } } : {}
-        }
+    function drawHBar(elId, obj, color) {
+      const entries = Object.entries(obj);
+      const max = 8;
+      const w = 320, h = 185, left = 88, right = 45;
+      const rowH = (h - 10) / entries.length;
+      let svg = `<svg viewBox="0 0 ${w} ${h}">`;
+      entries.forEach(([k, v], i) => {
+        const bw = (v / max) * (w - left - right);
+        const y = 6 + i * rowH;
+        svg += `<text x="${left - 5}" y="${y + 13}" text-anchor="end" font-size="9" fill="#334155">${k}</text>`;
+        svg += `<rect x="${left}" y="${y + 3}" width="${bw}" height="13" fill="${color}" rx="2"/>`;
+        svg += `<text x="${left + bw + 4}" y="${y + 13}" font-size="8.5" font-weight="700" fill="#1e293b">${Number(v).toFixed(2)}</text>`;
       });
+      svg += `</svg>`;
+      document.getElementById(elId).innerHTML = svg;
+    }
+
+    function drawPie(elId, obj, colors, isDonut, isPct) {
+      const entries = Object.entries(obj);
+      const total = entries.reduce((s, e) => s + e[1], 0) || 1;
+      const w = 320, h = 185, cx = 105, cy = 92, r = 68;
+      let start = -Math.PI / 2;
+      let svg = `<svg viewBox="0 0 ${w} ${h}">`;
+      entries.forEach(([k, v], i) => {
+        const slice = (v / total) * Math.PI * 2;
+        const end = start + slice;
+        const x1 = cx + r * Math.cos(start), y1 = cy + r * Math.sin(start);
+        const x2 = cx + r * Math.cos(end), y2 = cy + r * Math.sin(end);
+        const large = slice > Math.PI ? 1 : 0;
+        svg += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${colors[i % colors.length]}" stroke="#fff" stroke-width="1.5"/>`;
+        const ly = 55 + i * 26;
+        svg += `<rect x="195" y="${ly - 9}" width="10" height="10" fill="${colors[i % colors.length]}" rx="2"/>`;
+        const labelVal = isPct ? `${Math.round((v/total)*100)}%` : Number(v).toLocaleString(undefined,{maximumFractionDigits:0});
+        svg += `<text x="210" y="${ly}" font-size="9.5" font-weight="600" fill="#1e293b">${k} (${labelVal})</text>`;
+        start = end;
+      });
+      if (isDonut) svg += `<circle cx="${cx}" cy="${cy}" r="36" fill="#fff"/>`;
+      svg += `</svg>`;
+      document.getElementById(elId).innerHTML = svg;
     }
 
     function render() {
@@ -127,30 +166,3 @@
       if (active["City"]) mult *= (base.city[active["City"]] / 100);
       if (active["Gender"]) mult *= (active["Gender"] === "Female" ? 0.52 : 0.48);
 
-      const isFiltered = Object.values(active).some(Boolean);
-      const s = isFiltered ? (base.sales * mult).toFixed(3) : base.sales;
-      const t = isFiltered ? Math.max(1, Math.round(base.tx * mult)) : base.tx;
-      const a = isFiltered ? (s / t).toFixed(4) : base.avg;
-
-      document.getElementById("kpi-sales").textContent = s;
-      document.getElementById("kpi-tx").textContent = t;
-      document.getElementById("kpi-avg").textContent = a;
-      document.getElementById("kpi-rating").textContent = base.rating;
-
-      const scaleObj = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, isFiltered ? +(v * mult).toFixed(2) : v]));
-      const pData = scaleObj(base.product);
-      const bData = scaleObj(base.branch);
-      const cData = scaleObj(base.cust);
-      const payData = scaleObj(base.pay);
-
-      makeChart("cProduct", "bar", Object.keys(pData), Object.values(pData), "#70ad47");
-      makeChart("cBranch", "bar", Object.keys(bData), Object.values(bData), "#70ad47");
-      makeChart("cCity", "doughnut", Object.keys(base.city), Object.values(base.city), ["#548235", "#c5e0b4", "#264478"]);
-      makeChart("cCust", "pie", Object.keys(cData), Object.values(cData), ["#70ad47", "#c5e0b4"]);
-      makeChart("cPay", "bar", Object.keys(payData), Object.values(payData), "#70ad47");
-      makeChart("cRating", "bar", Object.keys(base.ratings), Object.values(base.ratings), "#70ad47");
-    }
-    render();
-  </script>
-</body>
-</html>
