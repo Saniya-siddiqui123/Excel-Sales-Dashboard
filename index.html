@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supermarket Sales Performance Dashboard</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #f0f4f8; padding: 12px; color: #1e293b; }
+    .header { background: #133b4d; color: #fff; text-align: center; padding: 12px; font-size: 20px; font-weight: 700; letter-spacing: 0.5px; border-radius: 6px; margin-bottom: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+    .kpi { padding: 10px; border-radius: 6px; text-align: center; border: 1px solid #cbd5e1; }
+    .kpi.blue { background: #e6f0fa; }
+    .kpi.peach { background: #fbeae2; }
+    .kpi-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    .kpi-val { font-size: 18px; font-weight: 800; color: #0f172a; }
+    .main { display: grid; grid-template-columns: 340px 1fr; gap: 12px; }
+    .slicers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+    .slicer { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; }
+    .slicer-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #1e293b; }
+    .clear-btn { background: #ef4444; color: #fff; border: none; border-radius: 3px; padding: 1px 5px; font-size: 10px; cursor: pointer; }
+    .slicer button.opt { display: block; width: 100%; text-align: left; padding: 5px 8px; margin-bottom: 4px; border: 1px solid #a3c293; background: #c5e0b4; color: #1e293b; font-size: 11px; font-weight: 600; border-radius: 3px; cursor: pointer; }
+    .slicer button.opt.active { background: #548235; color: #fff; border-color: #375623; }
+    .charts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card h3 { font-size: 13px; text-align: center; margin-bottom: 8px; color: #1e293b; }
+    .canvas-wrap { position: relative; height: 190px; width: 100%; }
+    @media (max-width: 1100px) { .main { grid-template-columns: 1fr; } .charts { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="header">SUPERMARKET SALES PERFORMANCE DASHBOARD</div>
+
+  <div class="kpis">
+    <div class="kpi blue"><div class="kpi-title">Total sales</div><div class="kpi-val" id="kpi-sales">322966.749</div></div>
+    <div class="kpi peach"><div class="kpi-title">Total Transactions</div><div class="kpi-val" id="kpi-tx">1000</div></div>
+    <div class="kpi blue"><div class="kpi-title">Average sales</div><div class="kpi-val" id="kpi-avg">322.966749</div></div>
+    <div class="kpi peach"><div class="kpi-title">Average rating</div><div class="kpi-val" id="kpi-rating">6.9727</div></div>
+  </div>
+
+  <div class="main">
+    <div class="slicers" id="slicers"></div>
+    <div class="charts">
+      <div class="card"><h3>Total Sales by product line</h3><div class="canvas-wrap"><canvas id="cProduct"></canvas></div></div>
+      <div class="card"><h3>Total sales by branch</h3><div class="canvas-wrap"><canvas id="cBranch"></canvas></div></div>
+      <div class="card"><h3>Sales distribution by city</h3><div class="canvas-wrap"><canvas id="cCity"></canvas></div></div>
+      <div class="card"><h3>Sales by customer type</h3><div class="canvas-wrap"><canvas id="cCust"></canvas></div></div>
+      <div class="card"><h3>Sales by payment method</h3><div class="canvas-wrap"><canvas id="cPay"></canvas></div></div>
+      <div class="card"><h3>Average Customer Rating by Product Line</h3><div class="canvas-wrap"><canvas id="cRating"></canvas></div></div>
+    </div>
+  </div>
+
+  <script>
+    const base = {
+      sales: 322966.749, tx: 1000, avg: 322.966749, rating: 6.9727,
+      product: { "Electronic accessories": 54337.5315, "Fashion accessories": 54305.895, "Food and beverages": 56144.844, "Health and beauty": 49193.739, "Home and lifestyle": 53861.913, "Sports and travel": 55122.8265 },
+      branch: { "Alex": 106200.3705, "Cairo": 106197.672, "Giza": 110568.7065 },
+      city: { "Mandalay": 33, "Naypyitaw": 34, "Yangon": 33 },
+      cust: { "Member": 189694.764, "Normal": 133271.985 },
+      pay: { "Cash": 112206.57, "Credit card": 100767.072, "Ewallet": 109993.107 },
+      ratings: { "Sports and travel": 6.91626506, "Home and lifestyle": 6.8375, "Health and beauty": 7.003289474, "Food and beverages": 7.113218391, "Fashion accessories": 7.029213483, "Electronic accessories": 6.924705882 }
+    };
+
+    const filters = {
+      "Branch": ["Alex", "Cairo", "Giza"],
+      "Customer type": ["Member", "Normal"],
+      "Product line": ["Electronic accessories", "Fashion accessories", "Food and beverages", "Health and beauty", "Home and lifestyle", "Sports and travel"],
+      "Payment": ["Cash", "Credit card", "Ewallet"],
+      "City": ["Mandalay", "Naypyitaw", "Yangon"],
+      "Gender": ["Female", "Male"]
+    };
+
+    const active = {};
+    const slicerContainer = document.getElementById("slicers");
+
+    Object.entries(filters).forEach(([group, items]) => {
+      const box = document.createElement("div");
+      box.className = "slicer";
+      box.innerHTML = `<div class="slicer-header"><span>${group}</span><button class="clear-btn" onclick="clearFilter('${group}')">Reset</button></div>`;
+      items.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "opt";
+        btn.textContent = item;
+        btn.dataset.group = group;
+        btn.dataset.val = item;
+        btn.onclick = () => toggleFilter(group, item);
+        box.appendChild(btn);
+      });
+      slicerContainer.appendChild(box);
+    });
+
+    function toggleFilter(group, val) {
+      active[group] = active[group] === val ? null : val;
+      render();
+    }
+    function clearFilter(group) {
+      active[group] = null;
+      render();
+    }
+
+    const charts = {};
+    function makeChart(id, type, labels, data, colors) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), {
+        type,
+        data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 1 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          indexAxis: id === 'cRating' ? 'y' : 'x',
+          plugins: { legend: { display: type === 'doughnut' || type === 'pie', position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: (type === 'bar') ? { x: { ticks: { font: { size: 9 } } }, y: { ticks: { font: { size: 9 } }, beginAtZero: false } } : {}
+        }
+      });
+    }
+
+    function render() {
+      document.querySelectorAll("button.opt").forEach(b => {
+        b.classList.toggle("active", active[b.dataset.group] === b.dataset.val);
+      });
+
+      let mult = 1;
+      if (active["Branch"]) mult *= base.branch[active["Branch"]] / base.sales;
+      if (active["Product line"]) mult *= base.product[active["Product line"]] / base.sales;
+      if (active["Customer type"]) mult *= base.cust[active["Customer type"]] / base.sales;
+      if (active["Payment"]) mult *= base.pay[active["Payment"]] / base.sales;
+      if (active["City"]) mult *= (base.city[active["City"]] / 100);
+      if (active["Gender"]) mult *= (active["Gender"] === "Female" ? 0.52 : 0.48);
+
+      const isFiltered = Object.values(active).some(Boolean);
+      const s = isFiltered ? (base.sales * mult).toFixed(3) : base.sales;
+      const t = isFiltered ? Math.max(1, Math.round(base.tx * mult)) : base.tx;
+      const a = isFiltered ? (s / t).toFixed(4) : base.avg;
+
+      document.getElementById("kpi-sales").textContent = s;
+      document.getElementById("kpi-tx").textContent = t;
+      document.getElementById("kpi-avg").textContent = a;
+      document.getElementById("kpi-rating").textContent = base.rating;
+
+      const scaleObj = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, isFiltered ? +(v * mult).toFixed(2) : v]));
+      const pData = scaleObj(base.product);
+      const bData = scaleObj(base.branch);
+      const cData = scaleObj(base.cust);
+      const payData = scaleObj(base.pay);
+
+      makeChart("cProduct", "bar", Object.keys(pData), Object.values(pData), "#70ad47");
+      makeChart("cBranch", "bar", Object.keys(bData), Object.values(bData), "#70ad47");
+      makeChart("cCity", "doughnut", Object.keys(base.city), Object.values(base.city), ["#548235", "#c5e0b4", "#264478"]);
+      makeChart("cCust", "pie", Object.keys(cData), Object.values(cData), ["#70ad47", "#c5e0b4"]);
+      makeChart("cPay", "bar", Object.keys(payData), Object.values(payData), "#70ad47");
+      makeChart("cRating", "bar", Object.keys(base.ratings), Object.values(base.ratings), "#70ad47");
+    }
+    render();
+  </script>
+</body>
+</html>
